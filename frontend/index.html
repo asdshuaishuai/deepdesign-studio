@@ -161,7 +161,7 @@ body[data-mode="dark"] .wbtn:hover{background:rgba(255,255,255,.09)}
 .rail-btn:hover{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--tx);transform:translateY(-5px) scale(1.1)}
 .rail-btn:active{transform:translateY(-1px) scale(.98)}
 .rail-btn.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent)}
-.rail-btn.on::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--acc)}
+.rail-btn.on::after{content:'';position:absolute;bottom:2px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:var(--acc)}
 .rail-btn.on .rail-tt{color:var(--acc);font-weight:700}
 .rail-btn .rail-tt{font-size:9.5px;line-height:1;color:var(--tx2);font-weight:600}
 .rail-sep{width:1px;height:26px;background:var(--bd);margin:0 3px}
@@ -700,7 +700,7 @@ body[data-mode="dark"] .oss-row{background:rgba(255,255,255,.03)}
 .tok-yaml-val{color:var(--tok-yaml-val)}
 /* 演示模式 = 工作区内禁编辑、只保留演示：不再是独立全屏页 */
 .frame-body{width:100%;transition:height .22s cubic-bezier(.25,.1,.25,1);position:relative}
-.play-bar{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:90;align-items:center;gap:14px;min-width:560px;max-width:min(880px,94vw);background:var(--panel);color:var(--tx);border:var(--bd);padding:10px 12px;border-radius:14px;box-shadow:var(--sh-pop);backdrop-filter:blur(10px);font-size:12px}
+.play-bar{display:none;position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:16px;z-index:90;align-items:center;gap:14px;min-width:560px;max-width:min(880px,94vw);background:var(--panel);color:var(--tx);border:var(--bd);padding:10px 12px;border-radius:14px;box-shadow:var(--sh-pop);backdrop-filter:blur(10px);font-size:12px}
 body.mode-play .play-bar{display:flex}
 body.mode-play .promptbar,body.mode-play .canvas-hint{display:none!important}
 .play-bar .pb-crumb{font-family:ui-monospace;font-size:11.5px;color:var(--tx2);flex:1;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -869,7 +869,7 @@ body:not(.design-active) .flow-wires{display:none}
 #stage .frame-wrap.active g.sel-hint{outline:1.5px solid var(--acc);outline-offset:2px}
 #stage .frame-wrap.active g.sel-hint rect{vector-effect:non-scaling-stroke}
 #toast.err{background:#3d1420;border-color:#e05252;color:#ffd7d7}
-#toast{display:none;position:fixed;bottom:56px;left:50%;transform:translateX(-50%);z-index:590;max-width:80vw;padding:9px 18px;border-radius:99px;background:#20252d;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:12px;pointer-events:none;animation:popIn .18s cubic-bezier(.2,.9,.3,1.2)}
+#toast{display:none;position:fixed;bottom:56px;left:0;right:0;margin:0 auto;width:max-content;z-index:590;max-width:80vw;padding:9px 18px;border-radius:99px;background:#20252d;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:12px;pointer-events:none;animation:popIn .18s cubic-bezier(.2,.9,.3,1.2)}
 
 /* ===== Dark Mode（与主题正交：各主题各自的深色变体） ===== */
 body[data-mode="dark"]{--panel:var(--base);--line:var(--bd)}
