@@ -4003,6 +4003,20 @@ async function runGlobalPrompt(){
     agentThread.pending=null;
     $('gp-thread').classList.remove('open');
     if(!r.ops||!r.ops.length){
+      // 失败 run（LLM HTTP 错/网关拒绝）与诚实的零 ops 是两回事——失败必须露出
+      // 真实原因，不能落到「换个描述」的引导文案误导用户（2026-12-01 真机实证：
+      // mercury-3 端点 403 被吞成「未生成操作」）。行内入口 sendAgent 早已区分，
+      // 这里对齐；HTTP 码翻译成可操作的指引。
+      if(r.stopReason==='error'||r.partial_error){
+        const raw=String(r.partial_error||'LLM 调用失败');
+        const m=raw.match(/llm_http_(\d{3})/i);
+        const friendly=m?('LLM 端点 HTTP '+m[1]+'（'+({401:'鉴权失败：检查 API Token',403:'被拒绝：检查 Token 权限 / Base URL，或本机代理是否拦截该域名',404:'路径不存在：检查 Base URL',429:'限流：稍后重试',500:'服务端错误：稍后重试'}[m[1]]||'请求被拒')+'）'):raw.slice(0,90);
+        traceFailCard(runId,friendly);
+        toast('AI 调用失败：'+friendly.slice(0,100));
+        trackAgent(t,[],false);
+        await rollbackPreview();
+        return true;
+      }
       toast('AI 未生成操作 — 试试更具体的描述，如「做一个微信风格的聊天列表页」');
       trackAgent(t,[],false);
       await rollbackPreview();
