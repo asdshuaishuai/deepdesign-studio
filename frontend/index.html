@@ -151,10 +151,11 @@ body[data-mode="dark"] .wbtn:hover{background:rgba(255,255,255,.09)}
 .left{width:252px;background:rgba(255,251,243,.92);border-right:var(--bd);display:flex;flex-direction:column;flex-shrink:0;z-index:10}
 /* 模式 Rail（NoNDesign 骨架）：58px 图标列，背景/边框与左栏同族（各主题成组覆盖） */
 /* ================= 伪 mac 程序坞（Rail Dock 化） ================= */
-#rail{position:fixed;left:50%;transform:translateX(-50%);bottom:36px;z-index:45;
+#rail{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:36px;z-index:45;
   display:flex;flex-direction:row;align-items:center;gap:3px;padding:6px 9px;
-  background:color-mix(in srgb,var(--cvs) 62%,transparent);border:1px solid var(--bd);border-radius:20px;
-  backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 14px 44px rgba(15,23,42,.20)}
+  background:color-mix(in srgb,var(--cvs) 80%,transparent);border:1px solid var(--bd);border-radius:20px;
+  backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 14px 44px rgba(15,23,42,.20);
+  text-rendering:optimizeLegibility}
 .rail-btn{position:relative;width:46px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:none;background:transparent;color:var(--tx2);border-radius:13px;cursor:pointer;transition:transform .16s cubic-bezier(.34,1.56,.64,1),background .14s,color .14s}
 .rail-btn .ic{width:18px;height:18px}
 .rail-btn:hover{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--tx);transform:translateY(-5px) scale(1.1)}
@@ -162,7 +163,7 @@ body[data-mode="dark"] .wbtn:hover{background:rgba(255,255,255,.09)}
 .rail-btn.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent)}
 .rail-btn.on::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--acc)}
 .rail-btn.on .rail-tt{color:var(--acc);font-weight:700}
-.rail-btn .rail-tt{font-size:8.5px;line-height:1;color:var(--tx3)}
+.rail-btn .rail-tt{font-size:9.5px;line-height:1;color:var(--tx2);font-weight:600}
 .rail-sep{width:1px;height:26px;background:var(--bd);margin:0 3px}
 /* 深色主题下 Dock 玻璃底提亮一档（暗底上暗玻璃不可见） */
 body[data-mode="dark"] #rail{background:rgba(44,48,64,.82);border-color:rgba(255,255,255,.16);box-shadow:0 14px 44px rgba(0,0,0,.5)}
@@ -554,7 +555,7 @@ body.mode-doc #lp-toc{display:flex}
 .toc-empty{font-size:11px;color:var(--tx3);line-height:1.7;padding:10px 8px}
 
 /* ---------- 状态栏 ---------- */
-.statusbar{-webkit-font-smoothing:antialiased;height:27px;display:flex;align-items:center;gap:10px;padding:0 12px;background:rgba(255,251,243,.92);border-top:var(--bd);font-family:ui-monospace;font-size:10.5px;color:var(--tx2);flex-shrink:0;overflow:hidden;z-index:20}
+.statusbar{height:27px;display:flex;align-items:center;gap:10px;padding:0 12px;background:rgba(255,251,243,.92);border-top:var(--bd);font-family:ui-monospace;font-size:10.5px;color:var(--tx2);flex-shrink:0;overflow:hidden;z-index:20}
 .statusbar .tag{font-size:8.5px;font-weight:800;letter-spacing:.05em;padding:2px 7px;border-radius:99px;flex-shrink:0}
 .statusbar .tag.h{background:rgba(40,167,69,.12);color:#1d6b41}
 .statusbar .tag.a{background:rgba(124,58,237,.12);color:#7c3aed}
