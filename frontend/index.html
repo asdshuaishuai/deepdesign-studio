@@ -65,6 +65,13 @@ body[data-mode="dark"],body[data-theme="deep"],body[data-theme="glass"],body[dat
 
 /* ---------- 顶栏 ---------- */
 .topbar{height:46px;display:flex;align-items:center;gap:6px;padding:0 14px 0 12px;background:rgba(255,251,243,.9);border-bottom:var(--bd);backdrop-filter:blur(20px);z-index:30;flex-shrink:0}
+/* 顶栏三栏（2026-12-02）：左簇 1fr | 命令条 auto | 右簇 1fr——⌘K 永远真居中，
+ * 不再随左簇宽度漂移（flex spacer 等分要求左右等宽，左簇加 mode-seg 后不成立） */
+.tb-left,.tb-right{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.tb-right{justify-content:flex-end;flex:none}
+.topbar .spacer{display:none}
+.topbar{position:relative}
+.cmdk-bar{position:absolute;top:7px;width:360px}
 .native .topbar{padding-left:84px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;white-space:nowrap}
 .brand .logo{width:20px;height:20px;border-radius:5px;box-shadow:0 1px 4px rgba(15,23,42,.25);flex-shrink:0}
@@ -80,7 +87,7 @@ body[data-mode="dark"],body[data-theme="deep"],body[data-theme="glass"],body[dat
 .tbtn.pri:hover{background:var(--acc-h)}
 .mode-seg{display:flex;background:rgba(0,0,0,.055);padding:2px;border-radius:var(--r-md);gap:2px;border:1px solid rgba(0,0,0,.05)}
 /* NoNDesign 骨架：顶栏命令条 + Agent 运行胶囊 + ⌘K 面板 + 状态栏右段 */
-.cmdk-bar{display:flex;align-items:center;gap:8px;max-width:420px;width:38%;min-width:200px;height:30px;padding:0 10px;border-radius:var(--r-md);border:var(--bd);background:rgba(0,0,0,.04);color:var(--tx3);font-size:11.5px;cursor:pointer;text-align:left}
+.cmdk-bar{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:var(--r-md);border:var(--bd);background:rgba(0,0,0,.04);color:var(--tx3);font-size:11.5px;cursor:pointer;text-align:left}
 .cmdk-bar:hover{border-color:var(--acc);color:var(--tx2)}
 .cmdk-bar .ic{width:13px;height:13px;flex-shrink:0}
 .cmdk-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -104,12 +111,19 @@ body[data-mode="dark"],body[data-theme="deep"],body[data-theme="glass"],body[dat
 body[data-mode="dark"] .cmdk-item.sel,body[data-mode="dark"] .cmdk-item:hover{background:rgba(255,255,255,.1)}
 .cmdk-item.is-send{color:var(--acc-tx,var(--acc))}
 .cmdk-foot{padding:8px 14px;border-top:var(--bd);font-size:10.5px;color:var(--tx3);display:flex;gap:6px;align-items:center}
-.mode-btn{display:flex;align-items:center;gap:5px;border:none;background:transparent;color:var(--tx2);height:28px;padding:0 13px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:500;white-space:nowrap;transition:all .15s cubic-bezier(.25,.1,.25,1)}
+.mode-btn{display:flex;align-items:center;gap:4px;border:none;background:transparent;color:var(--tx2);height:28px;padding:0 10px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:500;white-space:nowrap;transition:all .15s cubic-bezier(.25,.1,.25,1)}
 .mode-btn.on{background:#fff;color:var(--tx);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
 body[data-mode="dark"] .mode-btn.on{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
 .mode-btn .ic{width:13px;height:13px;transform:translateY(.5px)}
 /* 工作区模式切换只在编辑视图出现（首页/演示收起——Dock 单入口回返） */
 body.mode-home .mode-seg,body.mode-play .mode-seg{display:none}
+/* 工作区内 Dock 收缩（2026-12-02 用户要求：进入工作区后压缩，位置不变）——
+ * 图标化 + 收紧内距，视图切换已由 topbar 分段控件承担，Dock 只留回返入口 */
+body.mode-doc #rail .rail-tt,body.mode-wireframe #rail .rail-tt,
+body.mode-hifi #rail .rail-tt,body.mode-decl #rail .rail-tt{display:none}
+body.mode-doc #rail,body.mode-wireframe #rail,body.mode-hifi #rail,body.mode-decl #rail{padding:7px;gap:2px;opacity:.94;transition:padding .18s ease}
+body.mode-doc #rail .rail-btn,body.mode-wireframe #rail .rail-btn,
+body.mode-hifi #rail .rail-btn,body.mode-decl #rail .rail-btn{width:40px;height:40px;border-radius:11px}
 .filechip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;background:rgba(0,0,0,.05);color:var(--tx2);font-size:10.5px;font-family:ui-monospace;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .devchip{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:99px;background:rgba(245,158,11,.16);color:#B45309;font-size:10px;font-weight:800;font-family:ui-monospace;letter-spacing:.5px;cursor:pointer;flex:none}
 body[data-mode="dark"] .devchip{background:rgba(245,158,11,.22);color:#FBBF24}
@@ -1017,7 +1031,8 @@ body[data-mode="dark"] .pmain .go{font-size:12.5px;font-weight:650;padding:8px 1
 
 <!-- ================= 顶栏 ================= -->
 <div class="topbar" data-tauri-drag-region>
-  <span class="brand" data-tauri-drag-region><img class="logo" src="data:image/png;base64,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" alt="Firelight">Firelight<span class="sub">火光</span></span>
+  <div class="tb-left" data-tauri-drag-region>
+    <span class="brand" data-tauri-drag-region><img class="logo" src="data:image/png;base64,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" alt="Firelight">Firelight<span class="sub">火光</span></span>
   <span class="tsep"></span>
   <div class="proj"><b id="proj-name">未命名项目</b><span class="filechip" id="file-label">v6.0</span><span class="devchip" id="dev-chip" style="display:none" onclick="openSettings();switchSettings('about')">DEV</span></div>
   <div class="fmenu-wrap">
@@ -1044,17 +1059,17 @@ body[data-mode="dark"] .pmain .go{font-size:12.5px;font-weight:650;padding:8px 1
       <button class="fmenu-item" onclick="fmAct('openSettings')"><span>设置…</span><span class="kbd">Ctrl+,</span></button>
     </div>
   </div>
-  <span class="spacer" style="flex:1" data-tauri-drag-region></span>
   <div class="mode-seg" id="mode-seg">
     <button class="mode-btn" id="mode-doc" onclick="setMode('doc')" title="设计文档 ⌘1"><svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>文档</button>
     <button class="mode-btn" id="mode-wireframe" onclick="setMode('wireframe')" title="线框图 ⌘2"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M8 4v16M16 4v16M4 9h16M4 15h16"/></svg>线框</button>
     <button class="mode-btn" id="mode-hifi" onclick="setMode('hifi')" title="高保真 ⌘3"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>高保真</button>
     <button class="mode-btn" id="mode-decl" onclick="setMode('decl')" title="MBT 源码 ⌘4"><svg class="ic" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>源码</button>
   </div>
+  </div>
   <button class="cmdk-bar" id="cmdk-bar" onclick="openCmdk()" title="命令面板（⌘K）">
     <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>问 火光，或运行一个命令…</span><span class="kbd">⌘K</span>
   </button>
-  <span class="spacer" style="flex:1" data-tauri-drag-region></span>
+  <div class="tb-right" data-tauri-drag-region>
   <button class="run-capsule" id="run-capsule" style="display:none" onclick="cancelAgentRun()" title="Agent 运行中 · 点击取消">
     <span class="rc-spin"></span><span>Agent 运行中 · 点击取消</span>
   </button>
@@ -1063,6 +1078,7 @@ body[data-mode="dark"] .pmain .go{font-size:12.5px;font-weight:650;padding:8px 1
     <button class="wbtn" onclick="winCtl('minimize')" title="最小化" aria-label="最小化"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
     <button class="wbtn" onclick="winCtl('toggleMaximize')" title="最大化 / 还原" aria-label="最大化"><svg viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/></svg></button>
     <button class="wbtn close" onclick="winCtl('close')" title="关闭" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
   </div>
 </div>
 
@@ -3425,8 +3441,14 @@ function homeGo(){
   const t=($('home-input').value||'').trim();if(!t)return;
   if(agentBusy){toast('上一条还在生成中…');return;}
   switchRight('track');
-  $('gp-input').value=t;
-  runGlobalPrompt(); // runGlobalPrompt 检测 mode==='home'，成功落地后自动进画布
+  // 主线管线（2026-12-02 用户决策）：首页一句话必须先产「设计文档 + UI 说明」再建原型，
+  // 不再画布直通——取消后重跑也每次重新走规范。立即进工作区文档视图看生成全程。
+  setMode('doc');
+  const di=$('doc-input');if(di)di.value=t;
+  (async()=>{
+    await runStudioPrompt();
+    if(String(studioDocs.prd||'').trim())await buildFromDocs(); // 文档失败时不建画布
+  })();
 }
 function homeFill(t){const inp=$('home-input');if(inp)inp.value=t;homeGo();}
 function gotoShelf(){
@@ -4736,6 +4758,7 @@ function setMode(m){
   // 工作区单入口：四个编辑模式都点亮 rail-ws；并记忆最后所在视图供 Dock 回返
   const rw=$('rail-ws');if(rw)rw.classList.toggle('on',m==='doc'||m==='wireframe'||m==='hifi'||m==='decl');
   if(m==='doc'||m==='wireframe'||m==='hifi'||m==='decl')wsLastMode=m;
+  if(typeof syncCmdkCenter==='function')syncCmdkCenter();
   if(m==='home')renderShelf();
   $('decl-stage').style.display=m==='decl'?'flex':'none';
   $('doc-stage').style.display=m==='doc'?'flex':'none';
@@ -6376,6 +6399,18 @@ I18N_DICT['fr']={" 预设，补全 API Token 即可":" préréglage — renseign
   setLang(saved||i18nDetect(),false);
 })();
 let _resizeRaf=0;window.addEventListener('resize',()=>{if(!Object.keys(sessions).length)return;cancelAnimationFrame(_resizeRaf);_resizeRaf=requestAnimationFrame(()=>renderStage());});
+/* ⌘K 命令条整数居中（2026-12-02）：绝对定位 + resize 时 Math.round 校正——
+ * 顶栏左右簇不等宽，flex/grid 都无法让中列真居中；像素取整同时避免半像素光栅发虚 */
+function syncCmdkCenter(){
+  const b=$('cmdk-bar');if(!b)return;
+  // 让位下限按左簇「内容」（mode-seg）实际右缘算——tb-left 容器是 flex:1 弹性占满，不能用
+  const seg=$('mode-seg');
+  const min=seg?Math.ceil(seg.getBoundingClientRect().right)+16:8;
+  b.style.left=Math.max(min,Math.round((innerWidth-360)/2))+'px';
+}
+window.addEventListener('resize',syncCmdkCenter);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(syncCmdkCenter);
+syncCmdkCenter();setTimeout(syncCmdkCenter,400);setTimeout(syncCmdkCenter,1200);
 loadComponents();
 if(IS_TAURI)loadModelRegistry();   // 模型注册表快照（离线；失败不影响主流程）
 if(IS_TAURI){refreshRecents();ensureTraceListener();} // 磁盘对账 + agent 轨迹监听（启动期就位，run 首事件零丢失）
