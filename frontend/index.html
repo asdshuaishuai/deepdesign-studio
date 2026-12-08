@@ -2295,8 +2295,12 @@ function renderStage(){
     const isActive=id===active;
     const s=frameScale(sess)*(isActive?1:0.82);
     const sourceSvg=isActive?currentSvg:(sess.svg||'');
-    // 渲染键：svg/显示尺寸（含精确 s）/激活态/模式任一变化才重建该板
-    const key=sourceSvg+'\u0000'+Math.round(sess.w*s)+'x'+Math.round(sess.h*s)+'\u0000'+s.toFixed(4)+'\u0000'+(isActive?'a':'p')+'\u0000'+(mode==='play'?'y':'n');
+    // 渲染键：svg/显示尺寸（含精确 s）/激活态/模式 + **该板 flow 签名**任一变化才重建。
+    // flow 只改交互元数据、不改渲染 SVG 文本——不纳入签名则 flow 新建/删除后键命中、
+    // 整板 DOM 复用，热区构建（data-flow-trigger/flow-hot-outline）被跳过（2026-12-08 实证：
+    // 连线成功后编辑态热区永不出现）
+    const flowSig=flows.filter(f=>f.from===id).map(f=>(f.trigger||'')+'→'+f.to).join('|');
+    const key=sourceSvg+'\u0000'+Math.round(sess.w*s)+'x'+Math.round(sess.h*s)+'\u0000'+s.toFixed(4)+'\u0000'+(isActive?'a':'p')+'\u0000'+(mode==='play'?'y':'n')+'\u0000'+flowSig;
     const ent=stageCache.get(id);
     if(ent&&ent.key===key)continue; // 未变：整体复用，零 DOM 变更
     if(boardDrag&&boardDrag.id===id){if(boardDragRaf){cancelAnimationFrame(boardDragRaf);boardDragRaf=0;}boardDrag=null;gestureActive=false;}
@@ -2681,9 +2685,11 @@ async function runAutoFix(){
   // 旧实现因此把已生效的修复误报成「没有需要修复的视觉债」。
   const before=mbtText;
   const ok=await runOp(`fix ${active}`,'agent');
-  if(!ok){toast('修复执行失败，详见状态栏');return;}
-  if(mbtText===before){toast('当前画板没有需要修复的视觉债');return;}
+  if(!ok){toast('修复执行失败，详见状态栏','err');return;}
+  if(mbtText===before){toast('当前画板没有引擎可修的视觉债（布局类调整请让 Agent 处理）');return;}
   trackAgent('一键自动修复',[`fix ${active}`]);
+  // 成功必须有可见反馈：此前只落轨迹（且轨迹块不在顶栏可见处），用户观感=按钮无效
+  toast('✓ 已自动修复当前画板');
 }
 function clearTrack(){const b=$('tl-body');if(!b)return;b.replaceChildren();toast('追踪记录已清空');}
 
@@ -3199,7 +3205,8 @@ function trackAgent(instruction,cmds){
   let html=`<div class="tl-user" title="${escHtml(instruction)}">▸ ${escHtml(shown)} <span class="tl-ms">${time} · ${escHtml(selected||active||'')}</span></div>`;
   (cmds||[]).forEach(c=>{const h=humanizeAgentAction('moonviz_op',c);html+=`<div class="tl-line tl-ok"${h!==c?` title="${escHtml(c)}"`:''}>✓ ${escHtml(h)}</div>`;});
   wrap.innerHTML=html;
-  body.prepend(wrap);
+  body.appendChild(wrap); // 同 traceOpen：新内容始终在底部
+  body.scrollTop=body.scrollHeight;
 }
 /* ---------- Agent op → 人类行为字典 ---------- */
 /* 轨迹时间线此前原样显示 op 原文（如 "place login btn 0 0"），用户读不懂；此处把 op
@@ -3585,10 +3592,14 @@ function traceOpen(runId,label,continuation){
       return;
     }
   }
+  if(body.querySelector('.empty-insp'))body.innerHTML='';
   const wrap=document.createElement('div');wrap.className='tl-run';wrap.id='tl-run-'+runId;
   const shown=label.length>100?label.slice(0,100)+'…':label;
   wrap.innerHTML=`<div class="tl-user" title="${escHtml(label)}">▸ ${escHtml(shown)}</div>`;
-  body.prepend(wrap);
+  // 自下而上追加（2026-12-08 用户决策）：新内容始终在底部，旧记录向上沉淀——
+  // 终端式时间线；prepend 会让最新 run 悬在顶部、事件继续在下方堆，阅读顺序倒置
+  body.appendChild(wrap);
+  body.scrollTop=body.scrollHeight;
 }
 /* 全局唯一 agent-event 监听器：启动期注册（早于任何 run 事件，消灭首事件丢失的竞态），
  * 覆盖全部事件类型；按 run id 路由到对应容器——工作区内所有 agent 行为同源呈现 */
