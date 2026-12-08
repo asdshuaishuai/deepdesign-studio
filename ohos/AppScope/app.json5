@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "com.deepcode.deepdesign",
     "vendor": "deepcode",
-    "versionCode": 500,
-    "versionName": "0.5.0-fix",
+    "versionCode": 600,
+    "versionName": "0.6.0",
     "icon": "$media:layered_image",
     "label": "$string:app_name"
   }
