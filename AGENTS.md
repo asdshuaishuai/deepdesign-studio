@@ -723,6 +723,9 @@ inspector 永久空态），`renderStage` 每次渲染都在 `bindStageSvg` 处�
 
 ## 发布完整性（用户决策，2026-10-07 修订）
 
+- **鸿蒙暂停（用户决策 2026-12-10）**：`ohos/` 打包与 `.app.zip` 补传**暂停执行**——
+  鸿蒙特殊性使然，恢复时间未定；发布流程只做桌面三平台四资产。`ohos-release.sh`
+  与其签名材料保留在仓库/Linux 机，恢复时按原纪律继续。
 - **每次发布包含四个资产**：Windows NSIS / macOS DMG / Linux deb / AppImage（release-all.yml
   tag 触发自动构建上传）+ **鸿蒙 app.zip**（CI 无 AGC 签名材料——走本机 `ohos/ohos-release.sh`
   签名打包后 `gh release upload` 手动补传，.app 用 zip 容器因 GitHub 禁 .app 后缀附件）。
