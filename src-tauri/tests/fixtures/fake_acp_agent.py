@@ -10,6 +10,13 @@ import json
 import sys
 import os
 
+# 协议帧含中文（思考/文本事件与测试 prompt）。Windows CI 的 Python 默认
+# stdout/stdin 是 cp1252——写中文即 UnicodeEncodeError，假 agent 在 prompt
+# 阶段崩溃、客户端 60s 收不到 done（v0.6.0 发布流水线 Windows job 实证）。
+# 强制两端 UTF-8，输出用 \n 不翻译（Rust 侧 BufReader::lines 按 UTF-8 解）。
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+sys.stdin.reconfigure(encoding="utf-8")
+
 
 def send(obj):
     sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
