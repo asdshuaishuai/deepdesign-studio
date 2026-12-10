@@ -30,10 +30,10 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const dst = join(root, 'frontend', 'vendor');
 
 // —— 引擎版本锚点（升级 = 改这里 + 重跑本脚本 + cd src-tauri && cargo test）——
-const ENGINE_VERSION = '0.1.11';
+const ENGINE_VERSION = '0.2.0';
 const RELEASE_TAG = `engine-v${ENGINE_VERSION}`;
 // 资产名里的 wasm 版本（0.1.2 起与 release tag 同步；此前 tag 带后缀、资产沿用短版号）
-const WASM_ARTIFACT_VERSION = '0.1.11';
+const WASM_ARTIFACT_VERSION = '0.2.0';
 // 资产文件名（标准 classic wasm；变体叫 moonviz-wasm-gc-*，本仓库不用）
 const WASM_ASSET = `moonviz-wasm-classic-${WASM_ARTIFACT_VERSION}.wasm`;
 // 标准 wasm SDK：GitHub Releases 的 WasmGC 直链 .wasm（非 tarball）
@@ -41,8 +41,9 @@ const WASM_URL =
   process.env.MOONVIZ_WASM_URL ||
   `https://github.com/asdshuaishuai/moonviz/releases/download/${RELEASE_TAG}/${WASM_ASSET}`;
 // 下载的 .wasm 文件整体 sha512（npm 无此产物；校验值取自 release 资产）
+// engine-v0.2.0（2026-11-17 发布；sha256 8a690587… 是同一份字节的 hex 视图）
 const WASM_SHA512 =
-  'sha512-3z5jItQ5FHzeQ6nGuBzBQbIOtTsDnB9JIlSs9DH0GQNT+w17sfLkgh6pnN57ut9tacBS1GKO5Jf1g0jP7PRQZA==';
+  'sha512-ncZfxJdlpdr4PQOXvoq+zRUksIdsxnLrQN9H/BqqG5Q6mCGXASWPfmDN7IEfe3XtWPq3wBVpjwCjScpsbRvvzg==';
 
 const REQUIRED_EXPORTS = [
   'apply_human_op', 'apply_agent_op', 'render_mbt', 'validate_mbt',

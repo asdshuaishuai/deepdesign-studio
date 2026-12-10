@@ -61,7 +61,9 @@ jobs:
 
       - name: Fetch prebuilt engine (sync-engine.mjs)
         shell: bash
-        run: node scripts/sync-engine.mjs
+        # --release 与 beforeBuildCommand 同档：CI 全新检出无 ENGINE_LOCAL 标记，
+        # 回落 GitHub Release 锚定引擎（生产语义）；0.2 独有导出的告警放行档也只在该档生效
+        run: node scripts/sync-engine.mjs --release
 
       # 版本号一致性（VERSION 单源）：任一产物面漂移即失败，
       # 防止「桌面显示 0.4.1、鸿蒙包停在 0.4.0」这类对不上账的发布

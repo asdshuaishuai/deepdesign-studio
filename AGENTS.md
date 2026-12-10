@@ -166,14 +166,19 @@ node scripts/engine-host.mjs    # node 直查工具（调试用；Rust 侧已不
 
 **当前工作状态：本地集成模式（0.2 = 本地唯一引擎；2026-11-17 用户决策「0.1.11 锚点
 已抛弃」——ENGINE_LOCAL 在场时 --release 打包同样使用本地 dev 0.2 构建，此前
-「硬性忽略」纪律废止；无标记的 CI 全新检出仍回落 GitHub Release 锚点。release 探针
+「硬性忽略」纪律废止；无标记的 CI 全新检出回落 GitHub Release 锚点。release 探针
 对 0.2 独有导出 session_event/session_event_in 亦为告警放行档）。2026-11-10 启用；
 2026-11-12 适配 moonc 0.10.20 工具链升级）。
+**锚点升级（2026-12-10）**：`ENGINE_VERSION` 0.1.11 → **0.2.0**（engine-v0.2.0 已发布，
+classic wasm 806741B / sha512 `ncZfxJdl…`）——CI 无标记回落锚点也带完整 0.2 能力面
+（31 session API 探针全绿），v0.6.0 发布流水线此前因锚点停在 0.1.11 缺 session_event
+而失败，根修即此。release workflow 的引擎预取步骤同时改为 `--release` 与
+beforeBuildCommand 同档。
 `ENGINE_LOCAL` 标记在场，`--dev` 跑法持续使用 `../moonviz-dev` 本地构建
 （dev@a6af848，moonc 0.10.20 + moon 0.1.20261104，moon test 338/338 绿；
 工具链升级为引擎侧 substring→slice 弃用 API 迁移，产物 ABI 兼容——契约探针
 31 session API / 0.2 探针 37/37 / cargo 58 / test_studio 40 全绿复验，wasm
-784K→806K）；生产打包 `--release` 仍硬性忽略本地源。
+784K→806K）；生产打包 `--release` 在标记在场时同样使用本地源（2026-11-17 决策）。
 0.2 能力面已真机探针验证（`/tmp/probe02.mjs`，30/30）：spec `style: apple|harmony`
 美学预设（frontmatter `theme:` 回写）+ palette 覆盖、`spec_violations` 信封、
 `design_spec_required` 草案、`flow … <transition>` 分板过渡（`unknown_transition`
