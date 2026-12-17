@@ -204,6 +204,13 @@ const NEW_ENTRIES={
   '提取画板 {ab} 的设计系统':['ボード {ab} のデザインシステムを抽出','보드 {ab}의 디자인 시스템 추출','Extracting design system of board {ab}','Extraction du design system de la planche {ab}'],
   '在画板 {ab} 模拟点击':['ボード {ab} でタップをシミュレート','보드 {ab}에서 탭 시뮬레이션','Simulating tap in board {ab}','Simulation de tap dans la planche {ab}'],
   '测量页面性能':['ページ性能を測定','페이지 성능 측정','Benchmarking page performance','Mesure des performances de la page'],
+  /* ── engine-0.2.1 能力接入口（动效预览 / 原型测试）── */
+  '动效预览':['アニメプレビュー','모션 미리보기','Motion preview','Aperçu d\'animation'],
+  '清除预览':['プレビューを消去','미리보기 지우기','Clear preview','Effacer l\'aperçu'],
+  '动效已预览并复制 CSS':['アニメをプレビューし CSS をコピーしました','모션 미리보기 후 CSS를 복사했습니다','Motion previewed and CSS copied','Animation prévisualisée et CSS copié'],
+  '原型测试（引擎断言）':['プロトテスト（エンジン断言）','프로토테스트(엔진 단언)','Prototype test (engine asserts)','Test de prototype (assertions moteur)'],
+  '运行':['実行','실행','Run','Exécuter'],
+  '关闭':['閉じる','닫기','Close','Fermer'],
 };
 
 /* ── 解析 HTML 运行字典（注入块 = I18N_DICT['xx']={json} 行）── */

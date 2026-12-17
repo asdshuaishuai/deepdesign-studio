@@ -86,12 +86,17 @@ const INTERACTIVE_SURFACE=[
   // restoreThinkingOptions 与 THINK_LABEL 是档位恢复路径的承重符号——
   // 缺失时点预设后 select 静默不收窄/不恢复（9f48220 同类盲区，勿删）
   'restoreThinkingOptions',
+  // engine-0.2.1 强化能力入口（动效预览/原型测试）：renderInspector 与 cmdk 的
+  // 内联 handler 是动态模板字符串，检查 A 扫不到——只能靠本清单锚定；
+  // engSessionCall 是两个入口共用的槽调用桥（删了即静默失效）
+  'engSessionCall','animApplyPreset','animClearPreview',
+  'openPrototest','closePrototest','runPrototest',
   // agent 引擎桥已随 wasmtime 纯 Rust 宿主删除（agent 不再经前端桥执行，
   // agentSession/sessCache 等桥侧符号一并移除——2026-09 wasmtime 迁移）
 ];
 const SURFACE_CONSTS=['THINK_LABEL'];
 // 断言条目数：否则删一个名字会同时缩短清单与提示信息，防线静默变弱
-assert.equal(INTERACTIVE_SURFACE.length,40,'交互层清单条目数变了——增删都必须是有意的');
+assert.equal(INTERACTIVE_SURFACE.length,46,'交互层清单条目数变了——增删都必须是有意的');
 const missingConsts=SURFACE_CONSTS.filter(n=>!new RegExp('(const|let|var)\\s+'+n+'\\b').test(script));
 assert.deepEqual(missingConsts,[],`承重常量未定义：${missingConsts}`);
 const missingSurface=INTERACTIVE_SURFACE.filter(n=>!defined.has(n));

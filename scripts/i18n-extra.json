@@ -1186,5 +1186,41 @@
   "최소 하나의 보드는 남겨야 합니다",
   "Keep at least one board",
   "Gardez au moins une planche"
+ ],
+ "动效预览": [
+  "アニメプレビュー",
+  "모션 미리보기",
+  "Motion preview",
+  "Aperçu d'animation"
+ ],
+ "清除预览": [
+  "プレビューを消去",
+  "미리보기 지우기",
+  "Clear preview",
+  "Effacer l'aperçu"
+ ],
+ "动效已预览并复制 CSS": [
+  "アニメをプレビューし CSS をコピーしました",
+  "모션 미리보기 후 CSS를 복사했습니다",
+  "Motion previewed and CSS copied",
+  "Animation prévisualisée et CSS copié"
+ ],
+ "原型测试（引擎断言）": [
+  "プロトテスト（エンジン断言）",
+  "프로토테스트(엔진 단언)",
+  "Prototype test (engine asserts)",
+  "Test de prototype (assertions moteur)"
+ ],
+ "运行": [
+  "実行",
+  "실행",
+  "Run",
+  "Exécuter"
+ ],
+ "关闭": [
+  "閉じる",
+  "닫기",
+  "Close",
+  "Fermer"
  ]
 }
