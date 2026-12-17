@@ -64,6 +64,8 @@ const IN_FACE_EXPORTS = [
   'session_interactions_in', 'session_lint_in', 'session_open_project_json_in',
   'session_query_nodes_in', 'session_spec_in', 'session_states_in', 'session_tap_in',
   'session_history_in', 'session_generate_in', 'session_event_in',
+  'session_collab_merge_in', 'session_animation_css_in', 'session_protest_in',
+  'session_variants_in',
 ];
 
 // session API（31 个，0.2 新增 session_event 手势面）：有状态句柄，覆盖 CLI/MCP 的会话型能力（lint/critique/
@@ -85,6 +87,11 @@ const SESSION_EXPORTS = [
   'session_library_snapshot', 'session_tap', 'session_count', 'session_open_project_json',
   'session_history', 'session_generate', 'session_snapshot', 'session_generate_spec',
   'session_event',
+  // 0.2.1-dev 新会话面（P0-1 搁浅模块出井）：collab/animation/protest/variants。
+  // variants 的 fork/merge 是**改文档面**（成功信封带 canonical mbt、seq 递增），
+  // score / collab_merge / animation / protest 均为只读（{ok,data} 信封）。
+  'session_collab_merge', 'session_animation_presets', 'session_animation_css',
+  'session_protest', 'session_variants',
 ];
 
 // 组件描述词典（本地展示文案，前端面板 tooltip 与 agent list_components 共用）。
@@ -287,7 +294,16 @@ async function contractProbe(exports, wasmBytes) {
   // 0.2 测引入的 session 导出（session_event 手势面）：dev 模式必查（本地 wasm 必须
   // 全量），release 锚定（如 engine-v0.1.11）缺它只告警不拦构建——0.2 独有能力
   // 在该锚定下不可用是已知态，客户端按能力探测诚实降级（2026-11-17 本地安装实测）
-  const session02Extras = ['session_event', 'session_event_in'];
+  // 发布锚点落后于本地 dev 线时允许缺失的导出（release 档告警放行）。
+  // 0.2 独有：session_event 手势面；0.2.1 独有：collab/animation/protest/variants
+  // 会话面（engine-v0.2.0 锚点尚无——0.2.1 未发布前 CI 必须走这一档）。
+  const session02Extras = [
+    'session_event', 'session_event_in',
+    'session_collab_merge', 'session_animation_presets', 'session_animation_css',
+    'session_protest', 'session_variants',
+    'session_collab_merge_in', 'session_animation_css_in', 'session_protest_in',
+    'session_variants_in',
+  ];
   const releaseMode = process.argv.includes('--release');
   const missSess = SESSION_EXPORTS.filter((n) => typeof exports[n] !== 'function');
   if (missSess.length) {
@@ -361,6 +377,62 @@ async function contractProbe(exports, wasmBytes) {
   // lint 自 engine-v0.1.1-session 起经 {ok,data} 信封返回（data=违规数组）——可解析即通过
   try { JSON.parse(readStr(exports.session_lint(handle, writeStr('__seed')))); }
   catch { fail('session_lint 返回非 JSON'); }
+  // 0.2.1 会话面实跑（collab/animation/protest/variants）：导出在场即严格断言，
+  // 缺失（release 锚点 0.2.0）降级告警——本地 dev 线必须全量通过。
+  if (typeof exports.session_variants === 'function') {
+    const j = (s, what) => {
+      try { return JSON.parse(s); } catch { fail(`${what} 返回非 JSON：${String(s).slice(0, 120)}`); }
+    };
+    const cm = j(readStr(exports.session_collab_merge(
+      handle, writeStr('1 a=fill:btn:#000:#111 b=gap:btn:8:16'))), 'session_collab_merge');
+    if (cm.ok !== true) fail(`session_collab_merge 应成功：${JSON.stringify(cm).slice(0, 140)}`);
+    const cmBad = j(readStr(exports.session_collab_merge(handle, writeStr('garbage'))), 'session_collab_merge');
+    if (!(cmBad.ok === false && String(cmBad.error).includes('collab_spec'))) {
+      fail(`collab_merge 非法规格应拒绝：${JSON.stringify(cmBad).slice(0, 140)}`);
+    }
+    const ap = j(readStr(exports.session_animation_presets(handle)), 'session_animation_presets');
+    if (!(ap.ok === true && ap.data && Array.isArray(ap.data.presets) && ap.data.presets.length >= 6)) {
+      fail(`animation_presets 信封异常：${JSON.stringify(ap).slice(0, 140)}`);
+    }
+    const ac = j(readStr(exports.session_animation_css(
+      handle, writeStr('btn'), writeStr('fade_in'))), 'session_animation_css');
+    if (!(ac.ok === true && ac.data && typeof ac.data.css === 'string' && ac.data.css.includes('@keyframes'))) {
+      fail(`animation_css 信封异常：${JSON.stringify(ac).slice(0, 140)}`);
+    }
+    const acBad = j(readStr(exports.session_animation_css(
+      handle, writeStr('btn'), writeStr('nope'))), 'session_animation_css');
+    if (!(acBad.ok === false && String(acBad.error).includes('unknown_preset'))) {
+      fail(`animation_css 未知预设应拒绝：${JSON.stringify(acBad).slice(0, 140)}`);
+    }
+    const pt = j(readStr(exports.session_protest(
+      handle, writeStr('__seed'), writeStr('render'))), 'session_protest');
+    if (!(pt.ok === true && pt.data && String(JSON.stringify(pt.data)).includes('"status":"PASS"'))) {
+      fail(`protest 应 PASS：${JSON.stringify(pt).slice(0, 160)}`);
+    }
+    // 双层语义：断言 FAIL 不是调用错误（仍是 ok:true 只读信封，data 里 status=FAIL）
+    const ptFail = j(readStr(exports.session_protest(
+      handle, writeStr('__seed'), writeStr('tap:1:1>ghost'))), 'session_protest');
+    if (!(ptFail.ok === true && String(JSON.stringify(ptFail.data)).includes('"status":"FAIL"'))) {
+      fail(`protest 断言 FAIL 必须保留 ok:true 信封：${JSON.stringify(ptFail).slice(0, 160)}`);
+    }
+    const vs = j(readStr(exports.session_variants(handle, writeStr('score'))), 'session_variants');
+    if (!(vs.ok === true && vs.data && Array.isArray(vs.data.scores))) {
+      fail(`variants score 信封异常：${JSON.stringify(vs).slice(0, 140)}`);
+    }
+    // fork/merge 是改文档面：成功信封必须回传 canonical mbt（宿主键前移的生命线）
+    const vf = j(readStr(exports.session_variants(
+      handle, writeStr('fork __seed probe_v1,probe_v2'))), 'session_variants');
+    if (!(vf.ok === true && typeof vf.mbt === 'string' && vf.mbt)) {
+      fail(`variants fork 必须回传 canonical mbt：${JSON.stringify(vf).slice(0, 160)}`);
+    }
+    const vm = j(readStr(exports.session_variants(
+      handle, writeStr('merge probe_v1 __seed'))), 'session_variants');
+    if (!(vm.ok === true && typeof vm.mbt === 'string' && vm.mbt)) {
+      fail(`variants merge 必须回传 canonical mbt：${JSON.stringify(vm).slice(0, 160)}`);
+    }
+  } else {
+    console.warn('[sync-engine] ⚠ 当前引擎缺 0.2.1 会话面（collab/animation/protest/variants）——跳过实跑断言（release 锚点落后，本地 dev 线必须通过）');
+  }
   // save→open 回灌（上游 #4B）：session_save 的 data 必须经 session_open_project_json 还原
   const sv = JSON.parse(readStr(exports.session_save(handle)));
   if (sv.ok !== true || typeof sv.data !== 'string' || !sv.data) {

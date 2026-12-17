@@ -206,6 +206,9 @@ self-heals norms. Hand placement is for *targeted additions*, not for building p
       push|pop|modal_present|modal_dismiss|sheet_present|fade|none; default push;
       unknown name → unknown_transition)
   | unflow <from_artboard> <to_artboard> <node>   (delete one navigation edge)
+  | variants fork <base> <name>[,<name>...] | variants merge <source> <target>
+      (engine-0.2.1 variation exploration: fork a board into candidates, fold a
+       candidate back; score via the read-only "variants score" — see inspection)
   | theme <name>  (light|dark|high_contrast|sepia|nord|sunset)
   | token <name> <value>   (override ONE COLOR token, e.g. token primary #FF5722)
   | fix <artboard>
@@ -232,12 +235,30 @@ self-heals norms. Hand placement is for *targeted additions*, not for building p
   | list-ops (registry of valid mutating op names — check here before inventing syntax)
   | extract-design-system <ab> (color/size token usage analysis with confidence — ground
     theme/token decisions before restyling).
+  | anim-presets | anim-css <node> <preset>   (engine-0.2.1: six presets press | fade_in |
+    slide_in_right | modal_present | shake | pop → @keyframes CSS string for export or
+    preview; in-document motion still uses k=v motion=fade_in on place/update)
+  | protest <ab> <script>   (engine-0.2.1 prototype-test DSL, semicolon-separated:
+    tap:<x>:<y>><board> | back><board> | swipe:<dir>><board> | set:<node>:<value> | noviol
+    | render. BOTH pass and assertion-FAIL return ok:true — read data.result.status
+    (PASS/FAIL); only a broken script/session is ok:false. Run it after wiring flows.)
+  | collab-merge <base_rev> <agentA>=<op>[+<op>...] <agentB>=...   (engine-0.2.1 OT
+    three-way merge, read-only: ops insert/delete/move/fill/radius/font/text/pos/size/gap,
+    e.g. collab-merge 1 a=fill:btn:#000:#111 b=gap:btn:8:16 → session count + conflict report)
+  | variants score   (per-board quality scores for forked candidates)
   | benchmark. Use them to ground decisions before mutating (lint catches contrast/touch-target
   debt, missing finds unwired CTAs, query lists nodes, states/interactions show what's wired).
   Exceptions with no wasm export — never call: list-tools, doc-json (use read_mbt / list-ops
   introspection instead). Mutations still go through moonviz_op only.
   read_mbt and list_components are separate TOOLS — call them directly; passing "read_mbt"
   as a moonviz_op op string returns mbt_operation_unsupported.
+- Engine 0.2.1 power tools (all reachable on this face): MOTION — anim-presets/anim-css
+  for CSS @keyframes when exporting or previewing a single node; PROTOTEST — after wiring
+  flows run protest <root> "tap:x:y>board; back>board; noviol; render" and fix every FAIL
+  before finishing; VARIANTS — explore alternatives with variants fork <board> <v1,v2>,
+  compare with variants score, fold the winner back via variants merge <winner> <board>
+  (fork/merge are document mutations — the board set changes); COLLAB — collab-merge
+  reconciles two parallel op streams with conflict detection (read-only, safe mid-run).
 - update keys: w h text fill text_color stroke stroke_width radius opacity font_size weight
   shadow rotate blur blend line tracking constraint align italic dash visible layout gap
   justify padding width_mode height_mode x_mode y_mode name.
@@ -696,7 +717,7 @@ fn thinking_extra_body(model: &str, level: &str, protocol: Protocol) -> Option<V
 /// 现已转回路由白名单语义（本注释处的预言成真）。变更类 op 绝不能入表——
 /// 入表会被只读分支拦下而非提交。list-tools/doc-json 无对应 wasm 导出，
 /// 路由时保持诚实报错（见 moonviz_op 的 unavailable 分支）。
-const READONLY_OPS: [&str; 23] = [
+const READONLY_OPS: [&str; 27] = [
     // 无参清点类（list-ops：变更 op 注册表，与 SKILL/INSTRUCTIONS 推荐一致）
     "list", "list-templates", "list-components", "list-tools", "list-tokens", "list-themes",
     "list-ops", "flows", "benchmark",
@@ -706,10 +727,17 @@ const READONLY_OPS: [&str; 23] = [
     // 模拟类：tap 需 <artboard> <x> <y>；event 需 <artboard> <spec>（0.2 手势：
     // long_press/swipe/focus/blur/scroll_end/key——运行时可改状态，信封带 mbt）
     "tap", "event",
+    // 0.2.1 强化能力（只读面）：动画预设/CSS、原型测试、多 Agent 合并。
+    // variants 是混合面（fork/merge 变更），由 is_readonly_op 按子命令分流。
+    "anim-presets", "anim-css", "protest", "collab-merge",
 ];
 
 fn is_readonly_op(op: &str) -> bool {
-    match op.split_whitespace().next() {
+    let mut it = op.split_whitespace();
+    match it.next() {
+        // variants 混合面：仅 score 是只读（fork/merge 改画板集合，必须走变更路径
+        // 才能把 canonical 写回会话）；漏判会让 fork 成功却丢文档更新。
+        Some("variants") => it.next() == Some("score"),
         Some(head) => READONLY_OPS.contains(&head),
         None => false,
     }
@@ -944,6 +972,13 @@ impl<'a> EngineState<'a> {
                 // 0.2 手势事件（session_event）：非 tap 交互的运行时验收通道
                 "event" => ("session_event", true),
                 "benchmark" => ("session_benchmark", true),
+                // 0.2.1 强化能力（只读面）：动画/原型测试/多 Agent 合并；variants
+                // 只有 score 会走到这里（fork/merge 由 is_readonly_op 放行到变更分支）
+                "anim-presets" => ("session_animation_presets", true),
+                "anim-css" => ("session_animation_css", true),
+                "protest" => ("session_protest", true),
+                "collab-merge" => ("session_collab_merge", true),
+                "variants" => ("session_variants", true),
                 // 直调导出（无状态）
                 "list-templates" => ("list_templates", false),
                 "list-components" => ("list_components", false),
@@ -1024,6 +1059,29 @@ impl<'a> EngineState<'a> {
         if op.split_whitespace().next() == Some("constrain") {
             let args = op["constrain".len()..].trim();
             let r = self.call("session_constrain", &mbt, args).await;
+            if !(r.get("ok") == Some(&json!(true)) && r.get("mbt").and_then(|v| v.as_str()).is_some()) {
+                return r;
+            }
+            self.mbt = r.get("mbt").and_then(|v| v.as_str()).map(String::from);
+            self.ops.push(op.to_string());
+            self.revision += 1;
+            let mut out = json!({"ok": true, "op": op});
+            if let (Some(o), Some(src)) = (out.as_object_mut(), r.as_object()) {
+                for (k, v) in src {
+                    if k != "mbt" {
+                        o.insert(k.clone(), v.clone());
+                    }
+                }
+            }
+            return out;
+        }
+
+        // variants：0.2.1 变体探索混合面——fork/merge 改画板集合（score 已走只读
+        // 分支）。fork/merge 成功信封带 canonical（sess_mut_ok）→ 与 constrain 同构
+        // 键前移 + 记 ops；usage/unknown 子命令/重名变体原样返回错误（错误即文档）。
+        if op.split_whitespace().next() == Some("variants") {
+            let args = op["variants".len()..].trim();
+            let r = self.call("session_variants", &mbt, args).await;
             if !(r.get("ok") == Some(&json!(true)) && r.get("mbt").and_then(|v| v.as_str()).is_some()) {
                 return r;
             }
@@ -3408,6 +3466,16 @@ assert_eq(page.check().length(), 0)\n}\n```\n";
         assert!(!is_readonly_op("responsive login"));
         assert!(!is_readonly_op("token primary #FF0000"));
         assert!(!is_readonly_op(""));
+        // engine-0.2.1 新面：只读命令（动画/原型测试/多 Agent 合并）入表；
+        // variants 是混合面——只有 score 只读，fork/merge 必须走变更路径
+        assert!(is_readonly_op("anim-presets"));
+        assert!(is_readonly_op("anim-css btn fade_in"));
+        assert!(is_readonly_op("protest login render"));
+        assert!(is_readonly_op("collab-merge 1 a=fill:btn:#000:#111 b=gap:btn:8:16"));
+        assert!(is_readonly_op("variants score"));
+        assert!(!is_readonly_op("variants fork login v1,v2"));
+        assert!(!is_readonly_op("variants merge v1 login"));
+        assert!(!is_readonly_op("variants"));
     }
 
     /// 共享宿主实例：wasmtime 进程内承载 classic wasm（与生产 agent 同路）。
@@ -4650,6 +4718,74 @@ assert_eq(page.check().length(), 0)\n}\n```\n";
         // 参数不足：宿主侧显式报错（不得开会话）
         let few = ENGINE.call("session_event", &seed, "sd").await;
         assert!(few.is_err(), "缺 spec 应宿主报错：{few:?}");
+    }
+
+    /// engine-0.2.1 会话面宿主契约：collab / animation / protest / variants。
+    /// 只读面走 {ok,data} 信封；variants fork/merge 是**改文档面**——成功信封必须
+    /// 回传 canonical（宿主键前移，后续调用基于新文档）；protest 的断言 FAIL 不是
+    /// 调用错误（ok:true + data.result.status=FAIL，双层语义）。
+    #[tokio::test]
+    async fn session_surface_021_host_contract() {
+        engine_ready().await;
+        let _engine_gate = engine_test_gate();
+        let seed = seed_doc("sd", 390, 844);
+        // 多 Agent 三方合并：纯只读（两 agent 改不同字段无冲突）
+        let cm = ENGINE
+            .call("session_collab_merge", &seed, "1 a=fill:btn:#000:#111 b=gap:btn:8:16")
+            .await
+            .unwrap();
+        assert_eq!(cm["ok"], json!(true), "collab_merge 应成功：{cm}");
+        assert_eq!(cm["data"]["sessions"], json!(2), "应报告两个 agent 会话：{cm}");
+        // 动画：预设清单（无 _in 直调）+ 单节点 CSS（arg=node / arg2=preset）
+        let ap = ENGINE.call("session_animation_presets", &seed, "").await.unwrap();
+        assert_eq!(ap["ok"], json!(true), "{ap}");
+        let presets = ap["data"]["presets"].as_array().expect("presets 数组");
+        assert!(presets.len() >= 6, "预设应 ≥6：{ap}");
+        let ac = ENGINE.call("session_animation_css", &seed, "btn fade_in").await.unwrap();
+        assert_eq!(ac["ok"], json!(true), "{ac}");
+        assert!(
+            ac["data"]["css"].as_str().is_some_and(|c| c.contains("@keyframes")),
+            "应生成 @keyframes CSS：{ac}"
+        );
+        let ac_bad = ENGINE.call("session_animation_css", &seed, "btn nope").await.unwrap();
+        assert_eq!(ac_bad["ok"], json!(false), "{ac_bad}");
+        assert!(
+            ac_bad["error"].as_str().is_some_and(|e| e.contains("unknown_preset")),
+            "{ac_bad}"
+        );
+        // 原型测试：PASS 与断言 FAIL 都保留 ok:true（verdict 在 data.result.status）
+        let pt = ENGINE.call("session_protest", &seed, "sd render").await.unwrap();
+        assert_eq!(pt["ok"], json!(true), "{pt}");
+        assert_eq!(pt["data"]["result"]["status"], json!("PASS"), "{pt}");
+        let pt_fail = ENGINE.call("session_protest", &seed, "sd tap:1:1>ghost").await.unwrap();
+        assert_eq!(pt_fail["ok"], json!(true), "断言 FAIL 不是调用错误：{pt_fail}");
+        assert_eq!(pt_fail["data"]["result"]["status"], json!("FAIL"), "{pt_fail}");
+        // 变体：score 只读；fork 改文档并回传 canonical（宿主键前移）
+        let vs = ENGINE.call("session_variants", &seed, "score").await.unwrap();
+        assert_eq!(vs["ok"], json!(true), "{vs}");
+        assert!(vs["data"]["scores"].is_array(), "{vs}");
+        let vf = ENGINE.call("session_variants", &seed, "fork sd pv1,pv2").await.unwrap();
+        assert_eq!(vf["ok"], json!(true), "{vf}");
+        let canon = vf["mbt"].as_str().expect("fork 必须回传 canonical").to_string();
+        // 用新 canonical 继续查询：fork 的板必须已入库
+        let la = ENGINE.call("session_list_artboards", &canon, "").await.unwrap();
+        let ids: Vec<String> = la["data"]
+            .as_array()
+            .map(|a| a.iter().filter_map(|x| x["id"].as_str().map(String::from)).collect())
+            .unwrap_or_default();
+        assert!(
+            ids.iter().any(|n| n == "pv1") && ids.iter().any(|n| n == "pv2"),
+            "fork 后应见新板：{la}"
+        );
+        let vm = ENGINE.call("session_variants", &canon, "merge pv1 sd").await.unwrap();
+        assert_eq!(vm["ok"], json!(true), "{vm}");
+        assert!(
+            vm["mbt"].as_str().is_some_and(|m| !m.is_empty()),
+            "merge 必须回传 canonical：{vm}"
+        );
+        // 本测试在共享实例上留了缓存会话（fork/merge 改文档）——与泄漏契约测试
+        // 同策略：复位实例，避免 session_count_zero_after_close 的前置断言偶发竞争
+        crate::wasmtime_host::hard_reset();
     }
 
     /// 空项目首 op 是 generate 时必须能落地（genUI 第一公民的**前提**）。

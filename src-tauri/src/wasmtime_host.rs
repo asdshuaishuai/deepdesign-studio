@@ -74,7 +74,7 @@ fn arity(fn_name: &str) -> Option<usize> {
 /// 0.1.6-fix/#19 起全部"改文档面"信封都带 canonical——apply 双门之外，
 /// auto_fix/constrain（此前改而不报，只能弃缓存）/tap（交互可改文档状态）/
 /// generate_responsive/component_compile_b64 一并纳入。
-const SESSION_MUTATING: [&str; 9] = [
+const SESSION_MUTATING: [&str; 10] = [
     "session_apply_agent",
     "session_apply_human",
     "session_auto_fix",
@@ -87,6 +87,9 @@ const SESSION_MUTATING: [&str; 9] = [
     // 0.2 手势事件：long_press/swipe/focus/key 驱动运行时（导航/状态），信封带
     // mbt（canonical 前移）——与 tap 同类「模拟可改文档状态」
     "session_event",
+    // 0.2.1 变体探索：fork/merge 改画板集合（成功信封带 canonical mbt、seq 递增）；
+    // score 只读（信封无 mbt，下方键前移分支自然跳过）
+    "session_variants",
 ];
 /// session_tap 需要的最小 op 参数（artboard + x + y）
 const SESSION_TAP_MIN_ARGS: usize = 3;
@@ -115,6 +118,9 @@ enum SlotPlan {
     /// arg 槽 artboard + in 槽事件 spec（session_event：long_press/swipe/focus/key，
     /// spec 冒号分隔单 token，`<ab> <spec>` 两段）
     EventSpec(String, String),
+    /// arg 槽初始画板 + in 槽脚本（session_protest：断言 DSL 含空格/分号，
+    /// 必须整段进 in 槽——ABI 表：protest_in 主槽=脚本、辅槽=初始画板）
+    ArgIn(String, String),
 }
 
 struct Engine {
@@ -454,6 +460,29 @@ fn dispatch(mut e: &mut Engine, fn_name: &str, mbt: &str, op: &str) -> Result<Va
             | "session_generate_responsive" | "session_export_svg" | "session_auto_fix" => {
                 (fn_name.to_owned() + "_in", SlotPlan::Arg(parts.join(" ")))
             }
+            // 0.2.1 新会话面（ABI 槽位见 docs/wasm-abi.md §5）：
+            // - collab_merge / variants：整段文本规格进 arg 槽（spec 语法与 CLI 同源）
+            // - animation_css：arg=node_id、arg2=preset
+            // - animation_presets：无文本入参（无 _in 变体）
+            // - protest：arg=初始画板、in=断言脚本（脚本含空格/分号，整段进 in 槽）
+            "session_collab_merge" | "session_variants" => {
+                (fn_name.to_owned() + "_in", SlotPlan::Arg(parts.join(" ")))
+            }
+            "session_animation_presets" => (fn_name.to_string(), SlotPlan::None),
+            "session_animation_css" => (
+                "session_animation_css_in".to_string(),
+                SlotPlan::Arg2(
+                    parts.first().copied().unwrap_or("").to_string(),
+                    parts.get(1).copied().unwrap_or("").to_string(),
+                ),
+            ),
+            "session_protest" => (
+                "session_protest_in".to_string(),
+                SlotPlan::ArgIn(
+                    parts.first().copied().unwrap_or("").to_string(),
+                    parts.iter().skip(1).copied().collect::<Vec<_>>().join(" "),
+                ),
+            ),
             // 无文本入参（无 _in 变体）：经典直调。**显式枚举**——未来引擎新增
             // 带文本的 session 导出时，落到这里会得到明确错误而不是被当无文本
             // 误调出不透明 trap
@@ -484,6 +513,10 @@ fn dispatch(mut e: &mut Engine, fn_name: &str, mbt: &str, op: &str) -> Result<Va
             SlotPlan::EventSpec(ab, spec) => {
                 load_slot(e, "arg_reset", "arg_push", ab).inspect_err(|_| evict_session(e))?;
                 load_slot(e, "in_reset", "in_push", spec).inspect_err(|_| evict_session(e))?;
+            }
+            SlotPlan::ArgIn(ab, script) => {
+                load_slot(e, "arg_reset", "arg_push", ab).inspect_err(|_| evict_session(e))?;
+                load_slot(e, "in_reset", "in_push", script).inspect_err(|_| evict_session(e))?;
             }
         }
         return finish_session_call(e, fn_name, &in_name, handle, &mut vec![Val::I32(handle)]);

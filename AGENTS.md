@@ -53,7 +53,8 @@ docs/upstream-engine-ask.md  wasmtime 宿主立项 → **已实施**（上游 cl
   的 `moonviz-wasm-classic-<version>.wasm`——**纯 WASM MVP、宿主中立、零 import**；
   docs #wasm 节的「标准 wasm」，与 engine-v* tag 同源；wasm-gc 变体依赖 JS String
   Builtins 提案、仅 V8 类引擎可跑，本仓库不用）。sync-engine.mjs 拉取 + sha512 校验 +
-  真机契约探针（7 经典/4 检视/28 session 导出 + `_in` 面实跑 + 模板/组件/会话计数）。
+  真机契约探针（7 经典/4 检视/36 session 导出 + `_in` 面实跑 + 模板/组件/会话计数；
+  0.2.1 起含 collab/animation/protest/variants 实跑断言）。
   **engine-v0.1.2 的 `_in` 字节契约面（issue #8）是全部宿主的写路径**：wasmtime_host、
   前端（engSlotLoad）、sync 探针三处消费——文档/op/artboard 经 in/arg/arg2 三槽 UTF-8
   分块压入（每块小端 4 字节+有效长度），`*_in()` 变体解码调经典入口。**写方向的逆向
@@ -179,6 +180,22 @@ beforeBuildCommand 同档。
 工具链升级为引擎侧 substring→slice 弃用 API 迁移，产物 ABI 兼容——契约探针
 31 session API / 0.2 探针 37/37 / cargo 58 / test_studio 40 全绿复验，wasm
 784K→806K）；生产打包 `--release` 在标记在场时同样使用本地源（2026-11-17 决策）。
+**0.2.1-dev 适配（2026-12-17，用户要求「适配新版引擎」）**：本地 `../moonviz-dev`
+dev@94be9f7（62 commits since engine-v0.2.0；`moon.mod version = 0.2.1-dev`；wasm
+1.06MB）引入 **collab / animation / prototest / variants 会话面**（77→86 wasm 导出）
+与矢量路径 v1、paint 栈、Sketch 互操作强化。客户端接入面：sync-engine 探针
+`SESSION_EXPORTS` 31→36（+5：collab_merge/animation_presets/animation_css/protest/
+variants）、`_in` 面 +4（26 session `_in`），实跑断言覆盖 variants fork/merge 的
+canonical 回传、protest 断言 FAIL 的 ok:true 双层语义、collab 非法规格拒绝；宿主
+五面槽计划（`SlotPlan::ArgIn` 新增：protest 初始画板 arg + 脚本 in；animation_css
+arg=node/arg2=preset；collab/variants 整段文本进 arg；presets 无参直调）+ variants
+入 `SESSION_MUTATING`（score 信封无 mbt 自然跳过键前移）；agent `READONLY_OPS`
+23→27（anim-presets/anim-css/protest/collab-merge）+ `is_readonly_op` 按子命令分流
+variants（仅 score 只读；fork/merge 走与 constrain 同构的 canonical 特判路由）+
+INSTRUCTIONS 0.2.1 教学节；前端动效预览（inspector 预设 → animation_css 注入
+`#n_<node>` + 复制 CSS）与原型测试面板（protest DSL，⌘K/命令面板入口）。发布锚点
+**仍 0.2.0**（engine-v0.2.1 未发布）——release 档对 0.2.1 独有导出走 `session02Extras`
+告警放行；本地 dev 探针全量断言必须绿。cargo 66 lib + 集成 3 全绿、test_studio 46 绿。
 0.2 能力面已真机探针验证（`/tmp/probe02.mjs`，30/30）：spec `style: apple|harmony`
 美学预设（frontmatter `theme:` 回写）+ palette 覆盖、`spec_violations` 信封、
 `design_spec_required` 草案、`flow … <transition>` 分板过渡（`unknown_transition`
