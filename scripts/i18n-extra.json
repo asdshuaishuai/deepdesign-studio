@@ -335,11 +335,29 @@
   "Prefix caching",
   "Cache de préfixe"
  ],
+ "动效已预览并复制 CSS": [
+  "アニメをプレビューし CSS をコピーしました",
+  "모션 미리보기 후 CSS를 복사했습니다",
+  "Motion previewed and CSS copied",
+  "Animation prévisualisée et CSS copié"
+ ],
+ "动效预览": [
+  "アニメプレビュー",
+  "모션 미리보기",
+  "Motion preview",
+  "Aperçu d'animation"
+ ],
  "历史与本地作品都在这里": [
   "履歴とローカル作品はここに",
   "히스토리와 로컬 작품이 모두 여기에",
   "History and local works live here",
   "Historique et œuvres locales ici"
+ ],
+ "原型测试（引擎断言）": [
+  "プロトテスト（エンジン断言）",
+  "프로토테스트(엔진 단언)",
+  "Prototype test (engine asserts)",
+  "Test de prototype (assertions moteur)"
  ],
  "发送给 Agent": [
   "Agent へ送信",
@@ -923,6 +941,12 @@
   "Listing boards",
   "Liste des planches"
  ],
+ "清除预览": [
+  "プレビューを消去",
+  "미리보기 지우기",
+  "Clear preview",
+  "Effacer l'aperçu"
+ ],
  "演示未播放「{node}」的 {act}——演示支持：跳转/返回/提示/改文字/切状态": [
   "「{node}」の {act} はデモ再生されません——デモ対応：遷移/戻る/通知/文字変更/状態切替",
   "데모에서 {node}의 {act}은(는) 재생되지 않습니다——데모 지원: 이동/뒤로/알림/텍스트 변경/상태 전환",
@@ -1121,6 +1145,12 @@
   "Over half the ops were rejected by gates — import aborted",
   "Plus de la moitié des opérations refusées par les gardes — import annulé"
  ],
+ "运行": [
+  "実行",
+  "실행",
+  "Run",
+  "Exécuter"
+ ],
  "进程内 WASM 引擎宿主": [
   "インプロセス WASM エンジンホスト",
   "인프로세스 WASM 엔진 호스트",
@@ -1187,40 +1217,58 @@
   "Keep at least one board",
   "Gardez au moins une planche"
  ],
- "动效预览": [
-  "アニメプレビュー",
-  "모션 미리보기",
-  "Motion preview",
-  "Aperçu d'animation"
- ],
- "清除预览": [
-  "プレビューを消去",
-  "미리보기 지우기",
-  "Clear preview",
-  "Effacer l'aperçu"
- ],
- "动效已预览并复制 CSS": [
-  "アニメをプレビューし CSS をコピーしました",
-  "모션 미리보기 후 CSS를 복사했습니다",
-  "Motion previewed and CSS copied",
-  "Animation prévisualisée et CSS copié"
- ],
- "原型测试（引擎断言）": [
-  "プロトテスト（エンジン断言）",
-  "프로토테스트(엔진 단언)",
-  "Prototype test (engine asserts)",
-  "Test de prototype (assertions moteur)"
- ],
- "运行": [
-  "実行",
-  "실행",
-  "Run",
-  "Exécuter"
- ],
  "关闭": [
   "閉じる",
   "닫기",
   "Close",
   "Fermer"
+ ],
+ "派生变体": [
+  "バリアントを派生",
+  "변형 파생",
+  "Fork variant",
+  "Dériver une variante"
+ ],
+ "变体评分": [
+  "バリアント評価",
+  "변형 점수",
+  "Variant scores",
+  "Scores de variantes"
+ ],
+ "合并变体到当前画板…": [
+  "バリアントを現在のボードへ統合…",
+  "변형을 현재 보드로 병합…",
+  "Merge variant into current board…",
+  "Fusionner la variante dans la planche courante…"
+ ],
+ "合并变体": [
+  "バリアントを統合",
+  "변형 병합",
+  "Merge variant",
+  "Fusionner la variante"
+ ],
+ "协作合并（多 Agent）": [
+  "協調マージ（マルチエージェント）",
+  "협업 병합(멀티 에이전트)",
+  "Collaboration merge (multi-agent)",
+  "Fusion collaborative (multi-agent)"
+ ],
+ "矢量路径": [
+  "ベクターパス",
+  "벡터 경로",
+  "Vector path",
+  "Chemin vectoriel"
+ ],
+ "写入文档": [
+  "ドキュメントへ書き込み",
+  "문서에 쓰기",
+  "Write to document",
+  "Écrire dans le document"
+ ],
+ "合并": [
+  "統合",
+  "병합",
+  "Merge",
+  "Fusionner"
  ]
 }

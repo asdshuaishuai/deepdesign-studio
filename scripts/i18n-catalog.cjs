@@ -211,6 +211,15 @@ const NEW_ENTRIES={
   '原型测试（引擎断言）':['プロトテスト（エンジン断言）','프로토테스트(엔진 단언)','Prototype test (engine asserts)','Test de prototype (assertions moteur)'],
   '运行':['実行','실행','Run','Exécuter'],
   '关闭':['閉じる','닫기','Close','Fermer'],
+  /* ── engine-0.2.1 变体/协作/矢量路径入口 ── */
+  '派生变体':['バリアントを派生','변형 파생','Fork variant','Dériver une variante'],
+  '变体评分':['バリアント評価','변형 점수','Variant scores','Scores de variantes'],
+  '合并变体到当前画板…':['バリアントを現在のボードへ統合…','변형을 현재 보드로 병합…','Merge variant into current board…','Fusionner la variante dans la planche courante…'],
+  '合并变体':['バリアントを統合','변형 병합','Merge variant','Fusionner la variante'],
+  '协作合并（多 Agent）':['協調マージ（マルチエージェント）','협업 병합(멀티 에이전트)','Collaboration merge (multi-agent)','Fusion collaborative (multi-agent)'],
+  '矢量路径':['ベクターパス','벡터 경로','Vector path','Chemin vectoriel'],
+  '写入文档':['ドキュメントへ書き込み','문서에 쓰기','Write to document','Écrire dans le document'],
+  '合并':['統合','병합','Merge','Fusionner'],
 };
 
 /* ── 解析 HTML 运行字典（注入块 = I18N_DICT['xx']={json} 行）── */

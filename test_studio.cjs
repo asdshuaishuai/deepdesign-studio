@@ -91,12 +91,16 @@ const INTERACTIVE_SURFACE=[
   // engSessionCall 是两个入口共用的槽调用桥（删了即静默失效）
   'engSessionCall','animApplyPreset','animClearPreview',
   'openPrototest','closePrototest','runPrototest',
+  // 变体探索（variants fork/score/merge）与协作合并（collab-merge）入口——
+  // 右键菜单/cmdk 动态生成，同样只能靠本清单锚定
+  'variantApply','variantFork','variantScore','openVariantMerge','closeVariantMerge',
+  'doVariantMerge','openCollab','closeCollab','runCollab','animApplyToDoc',
   // agent 引擎桥已随 wasmtime 纯 Rust 宿主删除（agent 不再经前端桥执行，
   // agentSession/sessCache 等桥侧符号一并移除——2026-09 wasmtime 迁移）
 ];
 const SURFACE_CONSTS=['THINK_LABEL'];
 // 断言条目数：否则删一个名字会同时缩短清单与提示信息，防线静默变弱
-assert.equal(INTERACTIVE_SURFACE.length,46,'交互层清单条目数变了——增删都必须是有意的');
+assert.equal(INTERACTIVE_SURFACE.length,56,'交互层清单条目数变了——增删都必须是有意的');
 const missingConsts=SURFACE_CONSTS.filter(n=>!new RegExp('(const|let|var)\\s+'+n+'\\b').test(script));
 assert.deepEqual(missingConsts,[],`承重常量未定义：${missingConsts}`);
 const missingSurface=INTERACTIVE_SURFACE.filter(n=>!defined.has(n));
