@@ -502,6 +502,36 @@ async function contractProbe(exports, wasmBytes) {
       console.warn(`[sync-engine] 组件 ${c.id} place 探针失败（跳过）：${r.error}`);
     }
   }
+  // 0.2.1 op 语法面实跑（apply 门）：paint-list 渐变 / 矢量 path / theme 新预设。
+  // 版本门控：release 锚点 0.2.0 无 path（矢量 v1 是 0.2.1-dev 新增）→ 告警放行；
+  // 本地 dev 线（0.2.1+）必须全量通过。
+  const ver = (() => { try { return JSON.parse(readStr(exports.version_info())).version || ''; } catch { return ''; } })();
+  if (/^(0\.2\.1|0\.3|1\.)/.test(ver)) {
+    let d = seedDoc('__seed', 390, 844);
+    const step = (op) => {
+      const r = JSON.parse(readStr(exports.apply_human_op(writeStr(d), writeStr(op))));
+      if (r.ok === true && typeof r.mbt === 'string') d = r.mbt;
+      return r;
+    };
+    const pr = step('place __seed rect probe_v - 10 10');
+    if (!pr.ok) fail(`0.2.1 place rect 失败：${JSON.stringify(pr).slice(0, 120)}`);
+    const fg = step('update __seed probe_v fill=linear:#FF5722:#7C3AED@135');
+    if (!fg.ok) fail(`paint-list 渐变应接受：${JSON.stringify(fg).slice(0, 140)}`);
+    const fb = step('update __seed probe_v fill=bogus:nope');
+    if (!(fb.ok === false && String(fb.error).includes('paint_invalid'))) {
+      fail(`非法 paint 应拒绝：${JSON.stringify(fb).slice(0, 140)}`);
+    }
+    const pv = step('update __seed probe_v path="M0 0 L40 0 L40 40 Z"');
+    if (!pv.ok) fail(`矢量 path 应接受：${JSON.stringify(pv).slice(0, 140)}`);
+    const pb = step('update __seed probe_v path="M0 0 L"');
+    if (!(pb.ok === false && String(pb.error).includes('path_invalid'))) {
+      fail(`非法 path 应拒绝：${JSON.stringify(pb).slice(0, 140)}`);
+    }
+    const th = step('theme apple');
+    if (!th.ok) fail(`theme apple 应接受：${JSON.stringify(th).slice(0, 140)}`);
+  } else {
+    console.warn(`[sync-engine] ⚠ 引擎 ${ver || 'unknown'} 非 0.2.1 线——跳过 paint-list/path/theme 实跑断言（release 锚点落后）`);
+  }
   if (!components.length) fail('组件探针全部失败——引擎产物或探针种子有异常');
   return { components, engineIds, gateDebt };
 }

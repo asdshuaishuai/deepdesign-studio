@@ -196,6 +196,27 @@ INSTRUCTIONS 0.2.1 教学节；前端动效预览（inspector 预设 → animati
 `#n_<node>` + 复制 CSS）与原型测试面板（protest DSL，⌘K/命令面板入口）。发布锚点
 **仍 0.2.0**（engine-v0.2.1 未发布）——release 档对 0.2.1 独有导出走 `session02Extras`
 告警放行；本地 dev 探针全量断言必须绿。cargo 66 lib + 集成 3 全绿、test_studio 46 绿。
+**0.2.1 全方位补全（2026-12-18，用户要求「全方位适配 + 实际测试」）**：第二轮把
+0.2.1 的 **op 语法面**（真机探针实证 apply 门可达）与**前端 UI**补齐：① paint-list
+（`fill=linear:#F00:#00F@45` / radial / image / 多 paint `;` 分隔 / `!` 禁用）——
+inspector 填充单色时 color 联动、渐变态禁用联动且文本整值 JSON 引号直传；② 矢量
+path（`update <ab> <node> path="M0 0 L…"`，Rect-only、失败 path_invalid 原子回滚）——
+inspector 新增「矢量路径」行（Rect 节点），applyProps 用 path=none 清除；③ theme
+新预设（apple/apple_dark/harmony/harmony_dark/vivid/editorial/playful + 别名 ios/苹果/
+鸿蒙/harmonyos）——提示词清单更新；④ interact `submit_form:<field>,<field>`、
+`long_press[:seconds]`、`focus[:node]` 语法教学；⑤ **variants 前端 UI**（画板右键
+「派生变体/变体评分/合并变体…」+ 命令面板；fork/merge 回灌带 render+flows，走
+applyMbtResult 的 canonical 键前移）；⑥ **collab-merge 前端入口**（命令面板
+「协作合并…」弹层，只读 OT 合并结果 sessions/冲突展示）；⑦ 动效「写入文档」
+（`update motion=<preset>`；文档白名单是 node-safe 子集——shake/pop 引擎拒绝
+`motion_preset_not_node_safe`，客户端诚实透传）。**CLI/MCP-only 不接**（真机实证
+`mbt_operation_unsupported`）：generate-doc / comply / artboard-consistency /
+platform-variants / sketch-*。**实际测试**：headless Chromium 全链路 14 项真实操作
+（打开渲染→右键菜单→fork→评分→inspector→动效注入→motion 落文档→渐变 fill→path→
+protest PASS→collab 合并→变体合并→非法 paint 拒绝）全绿 + 真实 Tauri 应用启动
+（截图确认首页渲染、引擎 wasm 就绪、⌘K→原型测试弹层正常）。探针 op 语法断言用
+`version_info` 门控（0.2.0 锚点缺 path → release 档告警放行）。cargo 66+3、
+test_studio 56 全绿。
 0.2 能力面已真机探针验证（`/tmp/probe02.mjs`，30/30）：spec `style: apple|harmony`
 美学预设（frontmatter `theme:` 回写）+ palette 覆盖、`spec_violations` 信封、
 `design_spec_required` 草案、`flow … <transition>` 分板过渡（`unknown_transition`

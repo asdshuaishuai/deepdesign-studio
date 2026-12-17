@@ -209,19 +209,22 @@ self-heals norms. Hand placement is for *targeted additions*, not for building p
   | variants fork <base> <name>[,<name>...] | variants merge <source> <target>
       (engine-0.2.1 variation exploration: fork a board into candidates, fold a
        candidate back; score via the read-only "variants score" — see inspection)
-  | theme <name>  (light|dark|high_contrast|sepia|nord|sunset)
+  | theme <name>  (light|dark|high_contrast|sepia|nord|sunset|apple|apple_dark|
+      harmony|harmony_dark|vivid|editorial|playful; aliases ios/苹果→apple,
+      鸿蒙/harmonyos→harmony, plus a dark word → dark preset)
   | token <name> <value>   (override ONE COLOR token, e.g. token primary #FF5722)
   | fix <artboard>
 - token: color tokens ONLY (primary, on_primary, secondary, surface, background, error, text_
   primary...). Spacing/radii/typography tokens are NOT settable (unknown_token). The override
   recolors immediately, persists in the document's frontmatter tokens: section, and setting
   the value back to its default removes it.
-- interact triggers: tap long_press swipe_left swipe_right swipe_up swipe_down scroll_end
-  key_enter focus blur. interact actions: back | navigate_to:<board>
+- interact triggers: tap long_press[:seconds] swipe_left swipe_right swipe_up swipe_down
+  scroll_end key_enter focus[:node] blur. interact actions: back | navigate_to:<board>
   | show_toast:<msg> | set_text:<node>:<text> | set_state:<node>:<state>
-  | toggle_state:<node> | haptic | play_sound. NOTE: the demo player currently
-  EXECUTES only back / navigate_to; other actions are document semantics only
-  (wire them when they carry meaning, but do not rely on demo playback).
+  | toggle_state:<node> | haptic | play_sound | submit_form:<field>,<field>
+  (engine-0.2.1: submit_form emits FormSubmitted with key/value pairs at runtime). NOTE:
+  the demo player currently EXECUTES only back / navigate_to; other actions are document
+  semantics only (wire them when they carry meaning, but do not rely on demo playback).
   Define the state via "state" BEFORE set_state/toggle_state can target it;
   call set-state only after a state exists.
 - inspection: read-only commands ARE available on this engine face (routed through the wasm
@@ -265,8 +268,18 @@ self-heals norms. Hand placement is for *targeted additions*, not for building p
   (align left|center|right; dash solid|dashed|dotted; visible true|false;
    layout vertical|horizontal|none; width_mode/height_mode hug|fill; x_mode/y_mode center|start;
    w/h also accept fill|hug; x/y also accept @decl.center or @decl.end(24) — edge-anchored)
-  Quote values with spaces: text="Sign in".
-  Unquoted words after a space are silently dropped — always quote multi-word text.
+  Quote values with spaces: text="Sign in". Unquoted words after a space are silently
+  dropped — always quote multi-word text.
+- fill is a canonical paint-list (engine-0.2.1, bottom→top `;`-separated):
+  `none | #hex['*'alpha]['~'blend] | linear:stop(:stop)+['@'angle] | radial:stop(:stop)+
+  ['@'cx':'cy':'radius] | image:tile|fill|fit|stretch:<url>`; a leading `!` disables a paint;
+  stop is `#hex['*'alpha]['^'offset]`. Gradient example: fill=linear:#FF5722:#7C3AED@135.
+  Invalid syntax → paint_invalid (the error is the doc). Component-state fill only accepts
+  one solid (`state_paint_multi_unsupported` otherwise).
+- vector paths: `update <ab> <node> path="M0 0 L100 0 L100 100 Z"` — SVG path data in
+  node-local px, Rect nodes only (`path_requires_rect:<kind>`); empty or `path=none` clears.
+  Strict numbers; bad data → path_invalid:<offset> (atomic, nothing half-written).
+  quote the whole value (spaces inside path data). place ... path=... is transactional.
 - duplicate is the cheapest way to spawn "a similar screen" before diverging with update.
 - The engine REJECTS unsupported ops with mbt_operation_unsupported. A standalone "name" op is
   CLI-only, NOT reachable here — use "update ... name=<id>". "constrain" IS available on this
